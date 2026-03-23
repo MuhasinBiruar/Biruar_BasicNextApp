@@ -131,9 +131,10 @@ export default function TestCategoriesPage() {
                             <h1 className="text-4xl font-bold text-gray-900 mb-2">Test Categories</h1>
                             <p className="text-gray-600">Manage all test categories in the system</p>
                         </div>
-                        <Link href="/" className="text-sm font-medium text-gray-600 hover:text-gray-900">
+                        {/* <Link href="/" className="text-sm font-medium text-gray-600 hover:text-gray-900">
                             ← Back to Dashboard
-                        </Link>
+                        </Link> */}
+                        {/* removed */}
                     </div>
                 </div>
             </div>
