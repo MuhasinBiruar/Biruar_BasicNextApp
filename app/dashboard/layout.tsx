@@ -221,6 +221,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { label: "Role Management", onClick: () => handleAction("Role Management") },
   ];
 
+  const medicalDashboardItems = [
+    { label: "Medical Tests", onClick: () => router.push("/dashboard/admin/medicalDashboard/medicaltests") },
+    { label: "Test Categories", onClick: () => router.push("/dashboard/admin/medicalDashboard/testcategories") },
+    { label: "Units of Measurement", onClick: () => router.push("/dashboard/admin/medicalDashboard/uom") },
+  ];
+
   const handleTimeoutLogout = async () => {
     await signOut();
     router.push("/");
@@ -250,6 +256,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <NavDropdown 
               label="Admin" Icon={ShieldCheck} items={adminItems} 
               isOpen={openMenu === "admin"} onToggle={() => toggleMenu("admin")} 
+            />
+            <NavDropdown 
+              label="Medical Dashboard" Icon={ShieldCheck} items={medicalDashboardItems} 
+              isOpen={openMenu === "medicalDashboard"} onToggle={() => toggleMenu("medicalDashboard")} 
             />
             
             <button
