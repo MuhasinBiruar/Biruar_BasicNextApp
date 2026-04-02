@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { getAllUOMS, createUOM, updateUOM, deleteUOM, getUOM, UOM } from "../actions";
-import Link from "next/link";
+import { downloadRolesExcelUOM } from "../DownloadMedExcel";
+import ConfirmModal from "@/components/ConfirmModal";
+import ButtonGuardWrapper from "@/components/ButtonGuardWrapper";
+import DownloadPdf from "../downloadPDF";
 
 export default function UOMPage() {
     const [uoms, setUoms] = useState<UOM[]>([]);
@@ -120,6 +123,17 @@ export default function UOMPage() {
         setSearchAttempted(false);
     };
 
+    const handleDownloadExcel = async () => {
+        const confirmed = await ConfirmModal("Download UOMs to Excel?", {
+            okText: "Yes, Download",
+            cancelText: "Cancel",
+            okColor: "bg-green-600 hover:bg-green-700",
+        });
+        if (!confirmed) return;
+
+        downloadRolesExcelUOM(uoms, "UOMs");
+    };
+
     return (
         <div className="min-h-screen bg-white">
             {/* Header */}
@@ -141,7 +155,7 @@ export default function UOMPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Form Section */}
-                    <div className="lg:col-span-1">
+                    <div className="lg:col-span-1 gap-4 flex flex-col">
                         <div className="bg-white rounded-lg shadow border border-gray-200 p-6 sticky top-4">
                             <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                 {isEditing ? "Edit UOM" : "Create New UOM"}
@@ -250,6 +264,17 @@ export default function UOMPage() {
                                 )}
                             </div>
                         </div>
+                        <ButtonGuardWrapper requiredRoles={["ADMINISTRATOR", "USERS_CANDOWNLOADROLES", "ROLES_CANDOWNLOADEXCEL"]}>
+                            <button
+                                onClick={handleDownloadExcel}
+                                className="rounded-md bg-green-600 px-5 py-2 text-sm font-semibold text-white hover:bg-green-700 transition-colors shadow-sm whitespace-nowrap"
+                            >
+                                Download Excel
+                            </button>
+                        </ButtonGuardWrapper>
+                        <ButtonGuardWrapper requiredRoles={["ADMINISTRATOR", "USERS_CANDOWNLOADROLES", "ROLES_CANDOWNLOADPDF"]}>
+                            <DownloadPdf rows={uoms} dataType="uom" />
+                        </ButtonGuardWrapper>
                     </div>
 
                     {/* List Section */}

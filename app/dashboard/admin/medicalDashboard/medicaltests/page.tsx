@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { getAllMedicalTests, createMedicalTest, updateMedicalTest, deleteMedicalTest, getMedicalTest, getMedicalTestForEdit, medicalTest, medicalTestFormData, getAllUOMS, getAllTestCategories, UOM, testCategory } from "../actions";
 import Link from "next/link";
+import { downloadRolesExcelMedTest } from "../DownloadMedExcel";
+import ButtonGuardWrapper from "@/components/ButtonGuardWrapper";
+import ConfirmModal from "@/components/ConfirmModal";
+import {DownloadMedicalTestPdf} from "../downloadPDF";
 
 export default function MedicalTestsPage() {
     const [tests, setTests] = useState<medicalTest[]>([]);
@@ -143,6 +147,16 @@ export default function MedicalTestsPage() {
         setSearchAttempted(false);
     };
 
+    const handleDownloadExcel = async () => {
+        const confirmed = await ConfirmModal("Download Medical Tests to Excel?", {
+            okText: "Yes, Download",
+            cancelText: "Cancel",
+            okColor: "bg-green-600 hover:bg-green-700",
+        });
+        if (!confirmed) return;
+
+        downloadRolesExcelMedTest(tests);
+    };
     return (
         <div className="min-h-screen bg-white">
             {/* Header */}
@@ -157,6 +171,17 @@ export default function MedicalTestsPage() {
                         {/* <Link href="./dashboard" className="text-sm font-medium text-gray-600 hover:text-gray-900">
                             ← Back to Dashboard
                         </Link> */}
+                        <ButtonGuardWrapper requiredRoles={["ADMINISTRATOR", "USERS_CANDOWNLOADROLES", "ROLES_CANDOWNLOADEXCEL"]}>
+                            <button
+                                onClick={handleDownloadExcel}
+                                className="rounded-md bg-green-600 px-5 py-2 text-sm font-semibold text-white hover:bg-green-700 transition-colors shadow-sm whitespace-nowrap"
+                            >
+                                Download Excel
+                            </button>
+                        </ButtonGuardWrapper>
+                        <ButtonGuardWrapper requiredRoles={["ADMINISTRATOR", "USERS_CANDOWNLOADROLES", "ROLES_CANDOWNLOADEXCEL"]}>
+                            <DownloadMedicalTestPdf rows={tests} filename="MedicalTests" />
+                        </ButtonGuardWrapper>
                     </div>
                 </div>
             </div>
@@ -164,7 +189,7 @@ export default function MedicalTestsPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Form Section */}
-                    <div className="lg:col-span-1">
+                    <div className="lg:col-span-1 flex flex-col gap-4">
                         <div className="bg-white rounded-lg shadow border border-gray-200 p-6 sticky top-4">
                             <h2 className="text-xl font-semibold text-gray-900 mb-4">
                                 {isEditing ? "Edit Medical Test" : "Create New Medical Test"}
